@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+        .btn-primary {
+            @apply bg-gradient-to-r from-yellow-600 to-yellow-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:opacity-90 transition-all duration-300 transform hover:scale-105;
+        }
+        
+        .form-input {
+            @apply w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all duration-300 bg-white/5 border-gray-700 text-white placeholder-gray-400;
+        }
+        
+        .card {
+            @apply bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 hover:shadow-lg transition-all duration-300;
+        }
+    </style>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Nazareno Cejas | Abogado Penalista</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        /* Tell the IDE about Tailwind's @apply directive */
+        /* stylelint-disable at-rule-no-unknown */
+        /* @tailwind base;
+        @tailwind components;
+        @tailwind utilities; */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #f3e5ab 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .gold-bg {
+            background: linear-gradient(135deg, #d4af37 0%, #b38f2a 100%);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* Estilos personalizados */
+        .btn-primary {
+            @apply bg-gradient-to-r from-yellow-600 to-yellow-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:opacity-90 transition-all duration-300 transform hover:scale-105;
+        }
+        
+        .form-input {
+            @apply w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all duration-300 bg-white/5 border-gray-700 text-white placeholder-gray-400;
+        }
+        
+        .card {
+            @apply bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-6 hover:shadow-lg transition-all duration-300;
+        }
+        /* stylelint-enable at-rule-no-unknown */
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <!-- Navegación -->
+    <nav class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <div class="h-10 w-10 rounded-full bg-yellow-600 flex items-center justify-center text-white mr-3">
+                        <i class="fas fa-scale-balanced"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Dr. Nazareno Cejas</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#inicio" class="px-3 py-2 rounded-md text-sm font-medium text-white hover:text-yellow-400 transition">Inicio</a>
+                        <a href="#servicios" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:text-yellow-400 transition">Servicios</a>
+                        <a href="#contacto" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:text-yellow-400 transition">Contacto</a>
+                        <button onclick="toggleAdminView()" class="ml-4 px-4 py-2 rounded-md text-sm font-medium text-white bg-gray-800 hover:bg-gray-700 transition">
+                            <i class="fas fa-lock mr-1"></i> Acceso
+                        </button>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button type="button" class="text-gray-400 hover:text-white focus:outline-none" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menú móvil -->
+        <div id="mobileMenu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-800">
+                <a href="#inicio" class="block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-gray-700">Inicio</a>
+                <a href="#servicios" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700">Servicios</a>
+                <a href="#contacto" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700">Contacto</a>
+                <button onclick="toggleAdminView()" class="w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700">
+                    <i class="fas fa-lock mr-2"></i> Acceso
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sección Hero -->
+    <section id="inicio" class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                <span class="gold-gradient">Excelencia</span> en Derecho Penal
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                Defensa legal especializada con un enfoque personalizado y resultados comprobados.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#contacto" class="btn-primary">
+                    <i class="fas fa-phone-alt mr-2"></i> Consulta Gratuita
+                </a>
+                <a href="#servicios" class="px-6 py-3 bg-transparent border-2 border-yellow-600 text-yellow-400 font-bold rounded-lg hover:bg-yellow-600/10 transition">
+                    <i class="fas fa-scroll mr-2"></i> Nuestros Servicios
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Servicios -->
+    <section id="servicios" class="py-20 bg-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Nuestros Servicios</h2>
+                <div class="w-24 h-1 bg-yellow-500 mx-auto"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Servicio 1 -->
+                <div class="card animate-fade-in" style="animation-delay: 0.1s;">
+                    <div class="text-yellow-500 text-4xl mb-4">
+                        <i class="fas fa-gavel"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Derecho Penal</h3>
+                    <p class="text-gray-300">
+                        Defensa integral en procesos penales, recursos de apelación, excarcelaciones y medidas cautelares.
+                    </p>
+                </div>
+                
+                <!-- Servicio 2 -->
+                <div class="card animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="text-yellow-500 text-4xl mb-4">
+                        <i class="fas fa-handcuffs"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Procesos Penales</h3>
+                    <p class="text-gray-300">
+                        Asesoramiento y representación en todas las etapas del proceso penal, desde la investigación hasta la sentencia.
+                    </p>
+                </div>
+                
+                <!-- Servicio 3 -->
+                <div class="card animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="text-yellow-500 text-4xl mb-4">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Asesoría Legal</h3>
+                    <p class="text-gray-300">
+                        Orientación legal personalizada para resolver sus dudas y brindarle las mejores estrategias de defensa.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Contacto -->
+    <section id="contacto" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-2xl p-8 md:p-12 shadow-2xl">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold mb-2">Inicie su Consulta</h2>
+                    <p class="text-gray-400">Completa el formulario para una evaluación preliminar de su caso.</p>
+                </div>
+                
+                <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="nombre" class="block text-sm font-medium text-gray-300 mb-1">Nombre Completo *</label>
+                            <input type="text" id="nombre" name="nombre" required
+                                class="form-input" placeholder="Su nombre completo">
+                        </div>
+                        <div>
+                            <label for="telefono" class="block text-sm font-medium text-gray-300 mb-1">Teléfono *</label>
+                            <input type="tel" id="telefono" name="telefono" required
+                                class="form-input" placeholder="Su número de teléfono">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Correo Electrónico *</label>
+                            <input type="email" id="email" name="email" required
+                                class="form-input" placeholder="Su correo electrónico">
+                        </div>
+                        <div>
+                            <label for="tipo_caso" class="block text-sm font-medium text-gray-300 mb-1">Tipo de Caso *</label>
+                            <select id="tipo_caso" name="tipo_caso" required class="form-input">
+                                <option value="" disabled selected>Seleccione una opción</option>
+                                <option value="penal">Derecho Penal</option>
+                                <option value="familiar">Derecho Familiar</option>
+                                <option value="laboral">Derecho Laboral</option>
+                                <option value="civil">Derecho Civil</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="mensaje" class="block text-sm font-medium text-gray-300 mb-1">Describa su caso *</label>
+                        <textarea id="mensaje" name="mensaje" rows="4" required
+                            class="form-input" placeholder="Describa brevemente su situación legal"></textarea>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <button type="submit" id="submitBtn" class="w-full btn-primary">
+                            <i class="fas fa-paper-plane mr-2"></i> Enviar Consulta
+                        </button>
+                    </div>
+                    
+                    <p class="text-xs text-gray-500 text-center">
+                        Al enviar este formulario, aceptas nuestra <a href="#" class="text-yellow-400 hover:underline">Política de Privacidad</a>.
+                    </p>
+                </form>
+                
+                <div id="successMessage" class="hidden text-center space-y-6 pt-6 animate-fade-in">
+                    <div class="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto text-2xl">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">¡Consulta Recibida!</h3>
+                    <p class="text-gray-300">Nos pondremos en contacto contigo a la brevedad para brindarte la asesoría que necesitas.</p>
+                    <button onclick="resetForm()" class="px-6 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition">
+                        <i class="fas fa-arrow-left mr-2"></i> Volver al inicio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">Dr. Nazareno Cejas</h3>
+                    <p class="text-gray-400">Abogado Penalista. Magíster en Derecho Penal.</p>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">Contacto</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-yellow-500 mt-1 mr-3"></i>
+                            <span class="text-gray-400">Av. Ejemplo 1234, CABA, Argentina</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt text-yellow-500 mr-3"></i>
+                            <span class="text-gray-400">+54 11 1234-5678</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-yellow-500 mr-3"></i>
+                            <span class="text-gray-400">contacto@drnazarenocejas.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-4">Horario de Atención</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Lunes - Viernes:</span>
+                            <span>9:00 - 19:00 hs</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sábados:</span>
+                            <span>9:00 - 13:00 hs</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Domingos:</span>
+                            <span>Cerrado</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Dr. Nazareno Cejas. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Acceso -->
+    <div id="accessModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 w-full max-w-md">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white">Acceso al Panel</h3>
+                <button onclick="closeAccessModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-6">
+                    <div>
+                        <label for="loginEmail" class="block text-sm font-medium text-gray-300 mb-1">Correo Electrónico</label>
+                        <input type="email" id="loginEmail" required
+                            class="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="loginPassword" class="block text-sm font-medium text-gray-300 mb-1">Contraseña</label>
+                        <input type="password" id="loginPassword" required
+                            class="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="rememberMe" type="checkbox" class="h-4 w-4 text-yellow-600 focus:ring-yellow-500 border-gray-600 rounded">
+                            <label for="rememberMe" class="ml-2 block text-sm text-gray-300">Recordarme</label>
+                        </div>
+                        
+                        <a href="#" class="text-sm text-yellow-500 hover:underline">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    
+                    <div>
+                        <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-4 rounded-lg transition">
+                            Iniciar Sesión
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-600"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-gray-800 text-gray-400">O accede con</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button type="button" class="w-full inline-flex justify-center py-2 px-4 border border-gray-600 rounded-md shadow-sm bg-gray-700 text-sm font-medium text-white hover:bg-gray-600">
+                            <i class="fab fa-google mr-2"></i> Google
+                        </button>
+                        <button type="button" class="w-full inline-flex justify-center py-2 px-4 border border-gray-600 rounded-md shadow-sm bg-gray-700 text-sm font-medium text-white hover:bg-gray-600">
+                            <i class="fab fa-microsoft mr-2"></i> Microsoft
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "TU_PROYECTO.firebaseapp.com",
+            projectId: "TU_PROYECTO",
+            storageBucket: "TU_PROYECTO.appspot.com",
+            messagingSenderId: "TU_MESSAGING_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Estado de la aplicación
+        let currentUser = null;
+
+        // Evento cuando cambia el estado de autenticación
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            updateAuthUI();
+        });
+
+        // Funciones de la UI
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        function toggleAdminView() {
+            const modal = document.getElementById('accessModal');
+            if (currentUser) {
+                // Si ya está autenticado, redirigir al panel de administración
+                window.location.href = 'admin.html';
+            } else {
+                // Mostrar modal de inicio de sesión
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeAccessModal() {
+            const modal = document.getElementById('accessModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar modal al hacer clic fuera del contenido
+        document.getElementById('accessModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAccessModal();
+            }
+        });
+
+        // Cerrar con la tecla ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAccessModal();
+            }
+        });
+
+        // Manejar el envío del formulario de contacto
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = document.getElementById('submitBtn');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            try {
+                // Deshabilitar el botón y mostrar indicador de carga
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Enviando...';
+                
+                // Obtener la IP del usuario
+                const ipResponse = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipResponse.json();
+                
+                // Crear objeto con los datos del formulario
+                const newContact = {
+                    nombre: formData.get('nombre').trim(),
+                    telefono: formData.get('telefono').trim(),
+                    email: formData.get('email').trim(),
+                    tipo_caso: formData.get('tipo_caso'),
+                    mensaje: formData.get('mensaje').trim(),
+                    fecha: new Date().toISOString(),
+                    ip: ipData.ip,
+                    estado: 'nuevo',
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                // Guardar en Firestore
+                await db.collection('consultas').add(newContact);
+                
+                // Mostrar mensaje de éxito
+                form.reset();
+                form.style.display = 'none';
+                document.getElementById('successMessage').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error al enviar el formulario:', error);
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Ocurrió un error al enviar el formulario. Por favor, inténtalo de nuevo más tarde.',
+                    icon: 'error',
+                    confirmButtonColor: '#d4af37'
+                });
+            } finally {
+                // Restaurar el botón
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        // Manejar el inicio de sesión
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            try {
+                // Configurar persistencia de sesión
+                const persistence = rememberMe ? 
+                    firebase.auth.Auth.Persistence.LOCAL : 
+                    firebase.auth.Auth.Persistence.SESSION;
+                
+                await auth.setPersistence(persistence);
+                
+                // Iniciar sesión
+                await auth.signInWithEmailAndPassword(email, password);
+                
+                // Cerrar el modal
+                closeAccessModal();
+                
+                // Redirigir al panel de administración
+                window.location.href = 'admin.html';
+                
+            } catch (error) {
+                console.error('Error al iniciar sesión:', error);
+                
+                let errorMessage = 'Error al iniciar sesión. Verifica tus credenciales.';
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'No existe una cuenta con este correo electrónico.';
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'La contraseña es incorrecta.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMessage = 'Demasiados intentos fallidos. Por favor, inténtalo más tarde.';
+                }
+                
+                Swal.fire({
+                    title: 'Error',
+                    text: errorMessage,
+                    icon: 'error',
+                    confirmButtonColor: '#d4af37'
+                });
+            }
+        }
+
+        // Actualizar la UI según el estado de autenticación
+        function updateAuthUI() {
+            const loginButtons = document.querySelectorAll('.login-button');
+            const userMenu = document.getElementById('userMenu');
+            
+            if (currentUser) {
+                // Usuario autenticado
+                loginButtons.forEach(btn => btn.classList.add('hidden'));
+                if (userMenu) userMenu.classList.remove('hidden');
+            } else {
+                // Usuario no autenticado
+                loginButtons.forEach(btn => btn.classList.remove('hidden'));
+                if (userMenu) userMenu.classList.add('hidden');
+            }
+        }
+
+        // Función para restablecer el formulario
+        function resetForm() {
+            const form = document.getElementById('contactForm');
+            const successMessage = document.getElementById('successMessage');
+            
+            form.style.display = 'block';
+            successMessage.classList.add('hidden');
+            
+            // Desplazarse suavemente al inicio del formulario
+            document.querySelector('#contacto').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Inicializar tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar tooltips con Tippy.js si está cargado
+            if (typeof tippy !== 'undefined') {
+                tippy('[data-tippy-content]');
+            }
+            
+            // Cerrar menú móvil al hacer clic en un enlace
+            const mobileLinks = document.querySelectorAll('#mobileMenu a');
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                });
+            });
+            
+            // Smooth scroll para enlaces internos
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
